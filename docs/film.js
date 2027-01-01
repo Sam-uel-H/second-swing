@@ -6,10 +6,13 @@ function checkFilm({row,seconds,lesson,description,onChoose}){
   const question=lesson?'Did B have 1.60 seconds to stop?':mate?'Had B left cover by first blood?':'Could A break line of sight after first blood?'
   dialog.className=lesson?'lessonFilm':'reviewFilm'
   const actions=`<div id="response">
-      <span class="label">What will you rehearse?</span>
+      <span class="label" id="decisionPrompt">${mate?'Were they in the same fight?':'What will you rehearse?'}</span>
       <div class="filmOptions">${mate?
-        `<button data-observation="prior">Call before contact</button>
-        <button data-observation="angle">Hold on first blood</button>`:
+        `<button data-same>Same fight</button>
+        <button data-observation="separate">Separate fights</button>
+        <button data-observation="prior" hidden>Call before contact</button>
+        <button data-observation="angle" hidden>Hold on first blood</button>
+        <button data-change hidden>Recheck</button>`:
         `<button data-observation="exit">Rehearse the exit</button>`}
         <button data-observation="video">Need another view</button>
       </div>
@@ -61,7 +64,24 @@ function checkFilm({row,seconds,lesson,description,onChoose}){
       for(const c of dialog.querySelectorAll('button[data-cut]'))c.setAttribute('aria-pressed',String(c===button))
     }
   }
+  function confirmEngagement(same){
+    if(!mate)return
+    get('decisionPrompt').textContent=same?'Same fight · choose a cue':'Were they in the same fight?'
+    for(const b of dialog.querySelectorAll('[data-same],[data-observation=separate]'))b.hidden=same
+    for(const b of dialog.querySelectorAll('[data-change],[data-observation=prior],[data-observation=angle]'))b.hidden=!same
+  }
+  if(mate){
+    dialog.querySelector('[data-same]').onclick=()=>{
+      confirmEngagement(true)
+      dialog.querySelector('[data-observation=prior]').focus({preventScroll:true})
+    }
+    dialog.querySelector('[data-change]').onclick=()=>{
+      confirmEngagement(false)
+      dialog.querySelector('[data-same]').focus({preventScroll:true})
+    }
+  }
   function release(){
+    confirmEngagement(false)
     if(video){
       video.onerror=video.onloadedmetadata=null
       video.pause()
@@ -149,6 +169,7 @@ function checkFilm({row,seconds,lesson,description,onChoose}){
       if(lesson){
         anchor=2000
         showCues()
+        v.currentTime=2
       }else{
         mark.disabled=false
         status.textContent='Pause at the opening kill, then mark it.'
@@ -202,6 +223,7 @@ function checkFilm({row,seconds,lesson,description,onChoose}){
         return
       }
       anchor=current
+      confirmEngagement(false)
       showCues()
     }
   }

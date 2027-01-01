@@ -25,9 +25,11 @@ function check(label,args){
 console.log('SECOND SWING    /    Fictional tests    /    Node '+process.version)
 check('Existing checks',['--test','--test-reporter=tap',...['test','review.test','stream.test','film.test','audit.test','call.test'].map(s=>'lab/'+s+'.mjs')])
 check('Round winners and boundaries',['--test','--test-reporter=tap','lab/outcomes.test.mjs'])
+check('Offline preparation and practice',['--test','--test-reporter=tap','lab/prepare.test.mjs'])
 check('Match prior cast',['--test','--test-reporter=tap','lab/match-cast.test.mjs'])
 check('Screen and video pairing',['lab/ui/match-cast.cjs'])
 if(process.argv.includes('--full')){
+  check('Coach decisions, 3 reps, priority queue',['lab/ui/coach.cjs'])
   check('Parser reproduction',['lab/check-example.mjs'])
   check('Review, keyboard and layout',['lab/ui/review.cjs'])
   check('Video timing and manual marks',['lab/ui/film.cjs'])

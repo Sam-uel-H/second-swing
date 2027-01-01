@@ -5,8 +5,8 @@
   "license": "MIT",
   "description": "Post-match team brief with separate fictional exercises",
   "scripts": {
-    "test": "node --test lab/test.mjs lab/review.test.mjs lab/stream.test.mjs lab/film.test.mjs lab/audit.test.mjs lab/call.test.mjs lab/match-cast.test.mjs lab/outcomes.test.mjs",
-    "test:browser": "node lab/ui/review.cjs && node lab/ui/film.cjs && node lab/ui/match-cast.cjs",
+    "test": "node --test lab/test.mjs lab/review.test.mjs lab/stream.test.mjs lab/film.test.mjs lab/audit.test.mjs lab/call.test.mjs lab/match-cast.test.mjs lab/outcomes.test.mjs lab/prepare.test.mjs",
+    "test:browser": "node lab/ui/review.cjs && node lab/ui/film.cjs && node lab/ui/match-cast.cjs && node lab/ui/coach.cjs",
     "example": "node lab/synthetic.mjs"
   },
   "devDependencies": {

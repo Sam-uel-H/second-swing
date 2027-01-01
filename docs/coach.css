@@ -1,0 +1,27 @@
+/* The coach pathway. Keep historical aggregates and illustrations separate. */
+.quickTools, .repActions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.quickTools{padding:14px 0 0}
+.quickTools #try{color:var(--lime)}
+.quickTools #importHelp{margin-left:auto;border:0;background:none;color:var(--sky);font-size:14px}
+#localHow{padding:14px 0;max-width:90ch;line-height:1.55;color:var(--soft)}
+#localHow code{color:var(--lime);overflow-wrap:anywhere}
+.process{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:14px;padding:0;margin-top:18px;list-style:none}
+.process li{padding-left:13px;border-left:2px solid #527388;line-height:1.45;color:var(--soft);font-size:15px}
+.process b{display:block;color:#fff;margin-bottom:4px}
+.bbHero strong{font-size:clamp(56px,5.2vw,88px)}
+.bbCompare:has([data-breakdown="3"][aria-pressed=true]) .bbPair b{font-size:clamp(22px,2.1vw,31px);line-height:1.08}
+.bbCta .primary{gap:11px;display:flex;align-items:center;justify-content:center}
+.repPanel{border:1px solid #3d5362;background:#0c161e;border-radius:10px;margin:0 0 16px;padding:12px}
+.repPanel b{font-size:15px;color:var(--lime)}.repPanel button{font-size:14px;min-height:34px;padding:6px 10px}
+#score{font-size:14px;color:var(--soft);margin:4px 0 10px}
+.repActions button{flex:1}
+#film button[hidden], .quickTools [hidden]{display:none!important}
+.lessonFilm .filmOptions{flex-wrap:wrap}
+.decision .hint+#note{margin-top:12px}
+@media(max-width:810px){
+.quickTools #importHelp{margin-left:0;padding:5px 0}
+.quickTools button{font-size:14px;padding:8px 10px}
+.bbCta{flex-wrap:wrap;gap:9px}
+.bbCta small{max-width:none}
+}
+@media(max-width:480px){.bbHero strong{font-size:52px}.bbCta{align-items:start;flex-direction:column}.bbCta small{font-size:13px}.quickTools{gap:6px}}

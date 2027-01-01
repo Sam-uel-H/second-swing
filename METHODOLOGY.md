@@ -40,3 +40,15 @@ In the fictional lesson the intervals are −500 through −300 ms and +500 thro
 [Winner checks](lab/outcomes.mjs) require exactly one winner for each finished round, including rounds excluded from the opening sample. Both team scores must match the recorded map result. Each eligible opening joins by game and round. The time split includes exactly one second in the early group. The result chart uses each victim group as its own denominator. Side and prior casts use separate partitions of the same openings.
 
 [Reproduction](lab/verify-brief.mjs) uses the pinned input selection in the README. It checks the totals, victim counts, wins, timing and context against the static summary in docs/board.js without executing that file. It checks direction separately for attack and defense and after omitting each series in turn. The subsets overlap. Neither this comparison nor the drill establishes a causal effect or adjusts for economy, map, or opponent. No raw matches or individual examples are supplied. The manual observations in the practice exercise are fictional.
+
+## What changes a coaching decision?
+
+A time filter catches any opener loss in the immediate-reply cohort. It cannot establish who died second. In the historical brief, three of the 33 quick replies where the opener died within three seconds also had an earlier teammate death. The output is a request for two perspectives, starting before first blood. It does not tell us that the two fights were related.
+
+The coach chooses whether the events were part of the same engagement. Separate fights produce an independent review note. Missing evidence produces a footage request. A shared fight permits a rehearsal. Record the second player’s holds and early swings in three attempts. The counter measures only what a reviewer enters in the current session. It resets with a new comparison. The official summary never changes.
+
+### Reproduce the counterexample offline
+
+Run `node lab/check-decisions.mjs` from the project root. The [boundary check](lab/check-decisions.mjs) deliberately puts replies one millisecond before, exactly at and one millisecond after each of four thresholds. It varies who falls next, a friendly follow-up, and whether the opener dies later in the window after a teammate falls. It checks 60 invented exchanges at 1, 2, 3 and 5 seconds against their constructed labels.
+
+For example, at three seconds, 20 constructed exchanges include an opener death among quick replies. Only eight have the opener as the second victim. The other 12 put a teammate first. These deliberately oversampled edge cases test the rule. They do not estimate how common the pattern is, how much time a coach saves or whether the drill works.

@@ -2,27 +2,23 @@
 
 **Cloud9 × JetBrains 2026 · Category 1 · VALORANT Game Changers**
 
-[Open the team brief](https://sam-uel-h.github.io/second-swing/) · [AI workflow story](AI_SHOWCASE.md) · [Method](METHODOLOGY.md) · [Walkthrough and privacy](https://sam-uel-h.github.io/second-swing/review.html)
+[Open the team brief](https://sam-uel-h.github.io/second-swing/) · [WebStorm workflow](AI_SHOWCASE.md) · [Method](METHODOLOGY.md) · [Walkthrough and privacy](https://sam-uel-h.github.io/second-swing/review.html)
 
-Start with the two win rates under **Result**. Cloud9 won less often when the next enemy kill within three seconds took a teammate. That direction held on both sides and after omitting each series in turn. Use the gap to prioritize both perspectives in rounds where the opener also fell. Map, opponent and economy could contribute. The review does not measure the effect of a call.
+**Whose footage should the coach request first?** Across nine Game Changers series, opponents answered 50 of Cloud9’s 232 opening kills with the very next kill within three seconds. Cloud9 won 7/20 when a teammate died second and 21/30 when the opener did. This gives a reason to investigate. Map, buy and opposition could contribute to the difference.
 
-**Technical checks** · The original WebStorm session covered 44 tests. Seven more cover winner joins, score reconciliation and time boundaries. With the pinned inputs and permission, run the local verifier in the last section to check the displayed summary without publishing the feeds.
-
-**The opener died within three seconds in both rounds. Who died second?**
-
-Second Swing is an offline post-match review tool for tactical shooter coaches. Start with the historical Cloud9 team brief. In the separate fictional exercise, make a blind choice, compare two reply timelines and decide which call to rehearse. Every included round and the seven-second practice film are fictional.
-
-![Fictional comparison showing A and B falling at the same reply time and a later opener death](second-swing-fictional.png)
+In three of the 33 quick replies where the opener died in that window, a different teammate fell first. Request both perspectives and comms from two seconds before first blood. Check whether the players were even in the same fight before changing a call.
 
 ## Try it in 30 seconds
 
 Open [docs/index.html](docs/index.html) directly in a recent browser with the rest of the docs folder intact. No account, server or installation is needed. Chrome was used for testing.
 
-Read **Result**, check **Timing**, then **Plan a drill**. Use **Side** to switch between all openings and quick replies. The team summary is fixed. The following steps use fictional examples.
+Choose **Compare both views**. Both fictional takes have identical kills. At first blood B has already left cover on the left. On the right, use **600 ms** to see where the observation becomes uncertain. Choose **Need another view** if the evidence is missing, **Separate fights** for independent review, or **Same fight → Call before contact** to record three practice attempts. Return to **Team brief** to start over. The historical figures are fixed and no real footage is shown.
+
+## Explore the fictional examples
 
 1. Select **Try blind review → Second angle → Reveal both rounds**. The score reaches 4v4 at +1.60s in both. A dies second in round 4. In round 8 B dies second, then A dies at +2.83s.
 2. Change **3s → 2s → 3s**. Only the later death drops out and returns. The second victims stay fixed.
-3. Choose **Test the hold call → First blood**. The two fictional takes of R08 have identical kills. B has crossed the edge of cover in only one. Test **250 ms → 600 ms → 900 ms**. Watch the second verdict move from before the exit to uncertain to after it. Try **Call before contact** and **Copy note**.
+3. Choose **Test the hold call → First blood**. The two fictional takes of R08 have identical kills. B has crossed the edge of cover in only one. Test **250 ms → 600 ms → 900 ms**. Watch the second verdict move from before the exit to uncertain to after it. Try **Same fight → Call before contact** and **Copy note**.
 4. Open **Review desk → Review later deaths**. The independent fictional log has 34 openings. Compare the selected round against its nearest opposite outcome. Toggle **Match prior cast**. The R07 comparison switches from R12 to R01. The timing gap changes from 90 ms to 840 ms. Use **Queue** to inspect another round. **Blind pair** starts a new exercise from the filtered desk.
 
 **Optional local hosting** — serve only the docs directory. Run the command below and open [the loopback address](http://127.0.0.1:8765).
@@ -30,6 +26,12 @@ Read **Result**, check **Timing**, then **Plan a drill**. Use **Side** to switch
     python -m http.server 8765 --bind 127.0.0.1 --directory docs
 
 ## Try your own review
+
+**Load practice file** on the team brief opens the seven-round fictional example without a file picker. Return to **Team brief → View practice queue** to see only the priority cases in that file. With an authorized file loaded, **View local queue** uses its own count. A coach can use the app without Node. Analysts converting original feeds can use the single command below.
+
+    node lab/prepare.mjs
+
+Use Node 26. Paste the full path to an authorized, unsynced directory outside the project with only the supported original event files. The [converter](lab/prepare.mjs) checks the roster recount and map scores, then creates a new review.private.json alongside the inputs. It does not overwrite previous output. It works with the Cloud9 event format described below. Keep inputs and output private.
 
 Choose **Open local review** and select [docs/example.json](docs/example.json) for a separate, seven-round synthetic feed example. A valid swing-1 file includes whole-file counts and one row per eligible team opening. The reader checks basic consistency, unique round references, roles, offsets and types. It cannot verify provenance. The limit is 6 MB and 20,000 openings.
 
@@ -51,8 +53,11 @@ Use a trusted local copy for private work. No remote data service, account looku
 
 Node.js 26.15.1 with built-in Zstandard was used. The following core checks use only Node. Run from the repository root.
 
-    node --test lab/test.mjs lab/review.test.mjs lab/stream.test.mjs lab/film.test.mjs lab/audit.test.mjs lab/call.test.mjs lab/match-cast.test.mjs lab/outcomes.test.mjs
+    node --test lab/test.mjs lab/review.test.mjs lab/stream.test.mjs lab/film.test.mjs lab/audit.test.mjs lab/call.test.mjs lab/match-cast.test.mjs lab/outcomes.test.mjs lab/prepare.test.mjs
     node lab/check-example.mjs
+    node lab/check-decisions.mjs
+
+The first command runs 56 automated tests. The [boundary check](lab/check-decisions.mjs) in the third command exercises 60 invented exchanges at four time windows, including replies a millisecond before, at and after each boundary. It checks rule behavior only. Coaching benefit has not been measured.
 
 The second command builds an invented stream, verifies the roster split at four thresholds and checks the importable JSON against the parser. See [fixture source](lab/synthetic.mjs) and the [two practice sets](lab/fixtures/).
 
