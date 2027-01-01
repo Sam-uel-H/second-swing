@@ -1,0 +1,25 @@
+# Keep all hackathon feeds and derived records outside the project.
+*.zst
+*.jsonl
+*.csv
+*.local.json
+*.private.json
+*.parquet
+*.sqlite*
+*.duckdb*
+stl-hackathon-2026-grid-starter/
+data/
+private/
+.env*
+node_modules/
+.idea/
+.air/
+.junie/
+*.log
+*.webm
+*.mp4
+!/docs/canyon-r02.mp4
+!/docs/hold-call.mp4
+.playwright-mcp/
+# Local strategy, release notes and career prep
+/playbook/

@@ -1,0 +1,15 @@
+{
+  "name": "second-swing",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Post-match team brief with separate fictional exercises",
+  "scripts": {
+    "test": "node --test lab/test.mjs lab/review.test.mjs lab/stream.test.mjs lab/film.test.mjs lab/audit.test.mjs lab/call.test.mjs lab/match-cast.test.mjs lab/outcomes.test.mjs",
+    "test:browser": "node lab/ui/review.cjs && node lab/ui/film.cjs && node lab/ui/match-cast.cjs",
+    "example": "node lab/synthetic.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

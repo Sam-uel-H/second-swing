@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Two takes • one invented sequence</title>
+<style>body{background:#0a1016;margin:0}canvas{display:block;max-width:100vw}</style>
+<canvas width="1920" height="496" aria-label="Two fictional takes of the same kill log. B crosses the marked edge before first blood in take one and after it in take two."></canvas>
+<script>
+'use strict'
+const ctx=document.querySelector('canvas').getContext('2d')
+const white='#f1f8ff',peach='#ffab86',sky='#75daff',lime='#bef47f',gray='#9db4c7'
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function line(x,y,x2,y2,c,w=2,dash=[]){
+  ctx.strokeStyle=c;ctx.lineWidth=w;ctx.setLineDash(dash)
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke()
+  ctx.setLineDash([])
+}
+function text(s,x,y,size,c,align='left'){
+  ctx.font='bold '+size+'px "Segoe UI",Arial,sans-serif'
+  ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=c;ctx.fillText(s,x,y)
+}
+function circle(x,y,r,c){
+  ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()
+}
+function token(x,y,name,color,dead=false){
+  circle(x,y,39,'#0b141e')
+  if(!dead){circle(x,y,33,color);text(name,x,y,38,'#0a1016','center')}
+  else{
+    line(x-20,y-20,x+20,y+20,color,9);line(x+20,y-20,x-20,y+20,color,9)
+    text(name,x+57,y,29,color,'center')
+  }
+}
+function wall(x,y,w,h){
+  rect(x,y,w,h,'#3d536a');rect(x+2,y+2,w-4,h-4,'#1d3042')
+  ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,w-4,h-4);ctx.clip()
+  for(let i=-h;i<w;i+=24)line(x+i,y,x+i+h,y+h,'#2a4154',3)
+  ctx.restore()
+}
+function drawTake(index,t){
+  ctx.save();ctx.translate(index*960,0)
+  ctx.beginPath();ctx.rect(0,0,960,496);ctx.clip()
+  rect(0,0,960,496,'#0c151e')
+  for(let x=0;x<=960;x+=40)line(x,0,x,496,'#1b2a38')
+  for(let y=0;y<=496;y+=40)line(0,y,960,y,'#1b2a38')
+  rect(0,0,960,78,'#162634')
+  text('TAKE 0'+(index+1),33,39,33,lime)
+  text((t<0?'−':'+')+Math.abs(t).toFixed(2)+'s',923,39,35,white,'right')
+  const event=t<0?'Before first blood':t<1.60?'A killed X    /    5v4':t<2.83?'Y killed B    /    4v4':'Z killed A    /    3v4'
+  text(event,474,39,32,white,'center')
+  // The ray from Y through the corner intersects the movement line at x=404.
+  const corner=404+(696-404)*(333-242)/(333-167)
+  wall(0,78,corner,164);wall(844,78,116,241)
+  wall(0,432,676,64);wall(842,429,118,67)
+  text('COVER',280,157,35,white,'center')
+  line(corner,242,404-(696-404)*(432-333)/(333-167),432,gray,4,[11,9])
+  line(corner,242,696,167,'#90aecc55',3,[6,10])
+  text('EDGE',230,464,27,white,'center')
+  const x=404+Math.max(-220,Math.min(256,(t-(index===0?-0.4:0.6))*260))
+  const y=333
+  line(158,y,x,y,peach,6,[10,12])
+  if(x>404 && t<1.6)line(x,y,696,167,'#ffb28b66',3,[12,10])
+  if(t>=1.56&&t<1.98){
+    ctx.save();ctx.globalAlpha=Math.min(1,(1.98-t)*3)
+    line(696,167,x,y,lime,6);circle(x,y,54,'#c4fa7e55');ctx.restore()
+  }
+  token(696,167,'Y',gray);token(x,y,'B',peach,t>=1.60)
+  ctx.restore()
+}
+function paint(t){
+  drawTake(0,t);drawTake(1,t)
+  rect(955,0,10,496,'#425364')
+}
+window.paint=paint
+paint(0)
+</script>
+</html>
