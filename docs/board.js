@@ -77,33 +77,104 @@ function question(){
     <button class="primary" id="reveal" ${!state.pick?'disabled':''}>Reveal both rounds <span>→</span></button>`
 }
 // This renderer intentionally takes no round objects. Nothing past first blood enters the DOM.
-function teamOverview(){
-  return `<div class="stage landing">
-    <section class="pitch">
-      <div class="kicker">VALORANT · Post-match film room</div>
-      <h1 id="title" tabindex="-1">First blood.<br><em>Now what?</em></h1>
-      <p class="lead">The opener dies within three seconds. Do you review their exit or a teammate’s angle? Test the call on two fictional rounds.</p>
-      <button id="try" class="primary">Try blind review <span>→</span></button>
-      <button class="textbtn" id="browse">Explore the review desk →</button>
-      <p class="practiceLabel">Fictional practice · No login needed</p>
-    </section>
-    <section class="card finding" aria-labelledby="finding-title">
-  <div class="between sourcehead"><span class="eyebrow">Cloud9 Game Changers</span><span class="label">NA Split 2 · 2026</span></div>
-  <h2 id="finding-title">Who took the reply?</h2>
-  <p class="hint">Official GRID events · 9 series · 21 maps · 442 completed rounds</p>
-  <div class="measure"><strong class="warm">40%</strong><p>In <b>20 of 50 quick replies</b>, the opponent killed a teammate of the opener.</p></div>
-  <div class="bar" aria-hidden="true"><i style="flex:20"></i><i style="flex:30"></i></div>
-  <div class="between legend"><b class="warm">Teammate · 20</b><b class="sky">Opener · 30</b></div>
-  <p class="basis">That’s <b>20 of 232 team openings (8.6%)</b>. A quick reply means the opponent scored the very next kill within 3 seconds.</p>
-  <div class="firstwatch"><strong>Request both views for 3 rounds</strong>
-    <p>Among quick replies, 33 openers died within 3s. Only 30 died second. In the other 3, check whether the teammate had left cover before the hold call. If so, rehearse assigning the angle before contact.</p></div>
-  <details><summary>How we counted</summary>
-    <p>We checked completed rounds against final scores and counted only clear Cloud9 opening kills. Two passes on the same historical feed agreed on who fell next. Simultaneous or ambiguous starts and rounds without a kill are excluded. Kills can occur in different fights. Film and comms are needed to judge the call.</p>
-    <p>Source · <a href="https://github.com/cloud9esports/stl-hackathon-2026-grid-starter" rel="noreferrer">Official hackathon starter</a>. Only team totals are shown. The practice rounds are separate fictional examples.</p>
-  </details>
-</section>
-  </div>`
+// A single aggregate report, isolated from practice rounds and local files.
+// Arrays contain eligible openings, opener losses, teammate losses, in that order.
+const teamReport = {"overview":{"total":232,"opener":30,"mate":20,"fast":11,"late":3,"mateWins":7,"openerWins":21},"context":[[104,9,10],[128,21,10],[90,11,11],[142,19,9]],"series":9,"maps":21,"rounds":442,"excluded":5,"opponent":205,"stable":true,"repeat":true}
+const rate=(a,b)=>b?Number((100*a/b).toFixed(1))+'%':'—'
+const promptList=[
+  ['Timing','How fast did the teammate fall?','Start the review before first blood. If the player was already exposed, try calling who holds before the first peek.'],
+  ['Side','Which side needs a closer look?','Check entry spacing on attack and the second peek on defense. Compare the same map and buy before changing a setup.'],
+  ['Utility','How do rounds with a prior cast compare?','A teammate used an ability in the 2s before first blood. Did it cover the second angle? Check placement on film before judging the cast.'],
+  ['Result','How often did Cloud9 win the round?','Use this to pick clips. Map and buy may also explain the gap.']
+]
+function breakdown(index,perReply=false){
+  const {overview:o,context:c}=teamReport
+  const [,question,tip]=promptList[index]
+  const byGroup=index===1||index===2
+  const labels=index===1?['Attack','Defense']:['Prior cast','No prior cast']
+  const pairs=byGroup?c.slice(index===1?0:2,index===1?2:4).map(([total,a,b],i)=>[labels[i],b,perReply?a+b:total]):
+    index===0?[['Within 1s',o.fast,o.mate],['After 1s to 3s',o.mate-o.fast,o.mate]]:
+    [['Teammate fell',o.mateWins,o.mate],['Opener fell',o.openerWins,o.opener]]
+  const metric=byGroup?'Teammate deaths per '+(perReply?'quick reply':'team opening'):index===0?'Share of teammate deaths in quick replies':'Round wins after a quick reply'
+  const check=index===3&&teamReport.stable?'On attack and defense, Cloud9 won less often when the teammate fell. ':index===1&&c[0][2]===c[1][2]?'The same number fell on each side. Switch the denominator to see why the rates differ. ':''
+  return `<h3>${question}</h3>
+  <div class="bbMetric">${metric}</div>
+  ${pairs.map(([label,count,total],i)=>`<div class="bbPair">
+    <div><span>${label}</span><span>${total?count+' / '+total:'No sample'}</span><b>${rate(count,total)}</b></div>
+    <div class="bbRail" aria-hidden="true"><i style="width:${total?count*100/total:0}%"></i></div></div>`).join('')}
+  ${byGroup?`<div class="bbBase" role="group" aria-label="Denominator">
+    ${['All openings','Quick replies'].map((x,i)=>`<button data-base="${i}" aria-pressed="${Boolean(i)===perReply}">${x}</button>`).join('')}</div>`:''}
+  <p class="bbTip">${pairs.some(p=>p[2]<10)?'<b>Small sample. </b>':''}${check}${tip}</p>`
 }
+function teamOverview(){
+ const o=teamReport.overview, n=o.mate+o.opener
+ return `<div class="brief">
+  <section class="bbTop">
+    <div><div class="bbMeta"><span>Cloud9 Game Changers</span> <i></i> NA Split 2 · 2026</div>
+    <h1 id="title" tabindex="-1">First blood. <em>Who falls next?</em></h1>
+    <p class="bbLead">Cloud9 opened ${o.total} rounds with a kill. Opponents got the next kill within 3 seconds in ${n}.</p></div>
+    <div class="bbCta"><button id="try" class="primary">Try blind review <span>→</span></button><small>Two fictional rounds</small></div>
+  </section>
+  <div class="bbGrid">
+    <section class="bbStat" aria-label="Who fell second">
+     <div class="bbHead"><span class="bbTag">Opening exchanges</span><span class="bbTime">0–3 s</span></div>
+     <div class="bbHero"><strong>${rate(o.mate,n)}</strong><p>In <b>${o.mate} of ${n} quick replies</b>, the opponent killed a teammate of the opener.</p></div>
+     <div class="bbTicks" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${i<o.mate?'other':'first'}"></i>`).join('')}</div>
+     <div class="bbLegend"><span class="warm">Teammate <b>${o.mate}</b></span><span class="sky">Opener <b>${o.opener}</b></span></div>
+     <p class="bbSmall">Each mark is one reply, grouped by victim. Across all team openings, a teammate fell to a quick reply in <b>${o.mate}/${o.total} (${rate(o.mate,o.total)})</b>.</p>
+     <div class="bbSource"><span>Official GRID events</span><span>${teamReport.series} series · ${teamReport.maps} maps · ${teamReport.rounds} rounds</span></div>
+    </section>
+    <section class="bbCompare" aria-label="Explore team comparisons">
+     <div class="bbTabs" role="group" aria-label="Compare by">${[3,0,1,2].map(i=>`<button data-breakdown="${i}" aria-pressed="${i===3}" aria-controls="bbContent">${promptList[i][0]}</button>`).join('')}</div>
+     <div id="bbContent" aria-live="polite" aria-atomic="true">${breakdown(3)}</div>
+    </section>
+  </div>
+  <section class="bbPlan">
+    <div class="bbLeadMark" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="22" height="18" rx="4"/><path d="M12 10l6 4-6 4z" fill="currentColor"/></svg></div>
+    <div><div class="bbTag">First footage request</div><h2>Review both angles in ${o.late} rounds</h2>
+    <p>The opener died within 3s in ${o.opener+o.late} rounds with a quick reply. In ${o.late} of those, a teammate fell first. Could a hold call have reached them before they stepped out?</p></div>
+    <button id="planToggle" aria-expanded="false" aria-controls="bbDrill">Plan a drill <span>+</span></button>
+    <div id="bbDrill" hidden><div class="bbSteps">
+      <div><strong>01 &nbsp; Sync both views</strong><p>Start 2s before first blood. Mark the teammate’s last covered frame and first exposed frame. Listen for the call.</p></div>
+      <div><strong>02 &nbsp; Choose the cue</strong><p>Already out? Assign the second angle before contact. Still covered? Check whether there was time to stop. Missing comms or unclear timing? Request another view.</p></div>
+      <div><strong>03 &nbsp; Run three reps</strong><p>Keep the setup fixed. Call who swings and who holds. Count how often the second player stays covered until the agreed cue.</p></div>
+    </div><div class="bbDrillTools"><button id="bbCopy">Copy practice note</button><span id="bbCopied" role="status"></span><button id="browse" class="textbtn">Open review desk →</button></div></div>
+  </section>
+  <details class="bbMethod"><summary>Method, sample and limitations</summary>
+    <p>We analyzed all ${teamReport.series} Cloud9 series in the NA Game Changers Split 2 sample from the <a href="https://github.com/cloud9esports/stl-hackathon-2026-grid-starter" rel="noreferrer">official hackathon starter</a>. We counted ${teamReport.rounds} completed rounds, excluded ${teamReport.excluded} with unclear order or no kill and set aside ${teamReport.opponent} opponent openings. A quick reply means the enemy scored the very next kill within 3,000 ms, including the endpoint. A kill at exactly 1,000 ms is in the first timing group.</p>
+    <p>Two counts on the same feed agree on the victim split. Winner events reconcile to both final scores on all ${teamReport.maps} maps. ${teamReport.repeat?`When we left out each series in turn, Cloud9’s win rate was lower after a teammate fell than after the opener fell in all ${teamReport.series} recalculations. These samples overlap. `:''}Side and utility each split the full sample separately. The groups are observational and may differ by economy, map or opposition. Events can be unrelated fights. Only film and communications can establish what a call could change.</p>
+    <p>The team summary is historical. The blind exercise, practice videos and default review desk are fictional. You can open a separate authorized local review in the desk. Local imports never change this summary.</p>
+  </details>
+ </div>`
+}
+function handleBrief(b){
+ if(!b.closest('.brief'))return false
+ if(b.dataset.breakdown!==undefined||b.dataset.base!==undefined){
+   const changing=b.dataset.breakdown!==undefined
+   if(changing)for(const button of document.querySelectorAll('[data-breakdown]'))button.setAttribute('aria-pressed',String(b===button))
+   const selected=document.querySelector('[data-breakdown][aria-pressed=true]')
+   $('bbContent').innerHTML=breakdown(Number(selected.dataset.breakdown),b.dataset.base==='1')
+   if(!changing)document.querySelector('[data-base][aria-pressed=true]').focus({preventScroll:true})
+   return true
+ }
+ if(b.id==='planToggle'){
+    const panel=$('bbDrill')
+    panel.hidden=!panel.hidden
+    b.setAttribute('aria-expanded',String(!panel.hidden))
+    b.innerHTML=panel.hidden?'Plan a drill <span>+</span>':'Close plan <span>−</span>'
+    if(!panel.hidden)panel.scrollIntoView({block:'nearest'})
+    return true
+ }
+ if(b.id==='bbCopy'){
+    const box=$('bbCopied')
+    const note='Review both views from two seconds before first blood. Compare the last covered frame with the hold call. If already exposed, assign the second angle before contact. If unclear, get both views and comms. Run three reps with the same setup. Holds until the agreed cue ___ / 3. Next adjustment ___.'
+    ;(async()=>{try{await navigator.clipboard.writeText(note);box.textContent='Practice note copied'}
+      catch{if(!box.isConnected)return;box.innerHTML='<label>Copy manually<textarea readonly></textarea></label>';const area=box.querySelector('textarea');area.value=note;area.select()}})()
+    return true
+ }
+ return false
+}
+
 function frozen(){
   return `<div class="stage">
     <section class="pitch">
@@ -333,7 +404,8 @@ function draw(focus,scroll=false){
   $('badge').textContent=mode==='home'?'Team finding':!localMode||!imported?'Fictional demo':report.synthetic?'Synthetic file':'Private file'
   $('clear').hidden=!imported
   $('desk').setAttribute('aria-current',localMode?'page':'false')
-  $('lesson').setAttribute('aria-current',localMode?'false':'page')
+  $('briefTab').setAttribute('aria-current',mode==='home'?'page':'false')
+  $('lesson').setAttribute('aria-current',localMode||mode==='home'?'false':'page')
   document.querySelector('footer details').open=false
   $('view').innerHTML=mode==='home'?teamOverview():mode==='blind'?frozen():mode==='review'?review():mode==='desk'?desk():detail()
   if(focus) $(focus)?.focus({preventScroll:true})
@@ -387,6 +459,7 @@ function replay(){
 $('view').addEventListener('click',e=>{
   const b=e.target.closest('button')
   if(!b || b.disabled)return
+  if(handleBrief(b))return
   const d=b.dataset
   if(d.film!==undefined){
     const lesson=state.mode==='review'&&!state.blindPair
@@ -490,7 +563,7 @@ $('view').addEventListener('change',e=>{
     draw(id)
   }
 })
-$('home').onclick=()=>start('home')
+$('home').onclick=$('briefTab').onclick=()=>start('home')
 $('lesson').onclick=()=>start('blind')
 function openDesk(){
   const keep=state.saved
