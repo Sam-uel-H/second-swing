@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; media-src 'self' file:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Second Swing · Five-minute VALORANT review</title>
+<link rel="stylesheet" href="pilot.css">
+<script defer src="fixtures.js"></script>
+<script defer src="pilot.js"></script>
+</head>
+<body>
+<header><a href="../index.html" target="_blank" rel="noopener"><b>❯❯</b> Second Swing</a><span>VALORANT &nbsp; / &nbsp; FICTIONAL REVIEW</span></header>
+<main>
+<section id="intro">
+<small>VOLUNTEER TEST &nbsp; / &nbsp; ABOUT 5 MINUTES</small>
+<h1>Which rounds would you <em>rewind?</em></h1>
+<p>Help test a film review tool for the Cloud9 × JetBrains hackathon. You’ll search two different sets of 18 invented rounds, once with a kill log and once with a preloaded review queue. Then watch two plays and challenge the coaching call.</p>
+<div class="card">
+<h2>Find one round of each kind</h2>
+<p>The opener gets the first kill. The other team must get the <strong>very next kill within 3 seconds</strong>, including exactly 3.00s.</p>
+<div class="pair"><span><b>01</b> The opener dies second.</span><span><b>02</b> A different teammate dies second.</span></div>
+<p class="fine">Up to 90 seconds per search. Corrections count and the clock keeps running. Use the same device throughout. A laptop works best.</p>
+<label for="role">Which role best describes you?</label>
+<select id="role"><option value="">Choose a role</option><option>Coach</option><option>Analyst</option><option>IGL</option><option>Competitive player</option><option>Other player</option></select>
+<label class="check"><input type="checkbox" id="adult"> I’m 18 or older and volunteer to try this once.</label>
+<button id="begin" disabled>Start first search →</button>
+</div>
+<p class="fine">The page keeps answers in memory. No analytics, recording or automatic submission. Only share the summary if you want to. Refresh to discard it. GitHub Pages hosts this site.</p>
+</section>
+<section id="task" hidden>
+<div class="pin">
+<div class="row"><small id="number"></small><strong id="clock"></strong></div>
+<h2>Enemy takes the next kill within 3s</h2>
+<form id="answer" autocomplete="off">
+<label>Opener dies second<input id="opener" type="number" inputmode="numeric" required min="1" max="18" placeholder="Round"></label>
+<label>Teammate dies second<input id="mate" type="number" inputmode="numeric" required min="1" max="18" placeholder="Round"></label>
+<button>Check pair</button>
+</form><div id="error" role="status"></div>
+<p id="key" class="fine"></p></div>
+<div id="list"></div>
+</section>
+<section id="pause" hidden>
+<small>SEARCH 1 OF 2</small><h1>New rounds.<br>Same question.</h1>
+<p id="firstResult"></p><p>Find one round where the opener dies second and one where another teammate dies second. Only count the enemy’s immediate reply within three seconds.</p>
+<button id="again">Start second search →</button>
+</section>
+<section id="before" hidden>
+<small>COACHING CALL &nbsp; / &nbsp; UNTIMED</small><h1>Would you call “hold”?</h1>
+<p id="secondResult"></p>
+<div class="card"><h2>A gets first blood. B falls 1.60s later.</h2>
+<p>Suppose B hears “hold” 600 milliseconds after first blood. Would you rehearse that call to keep B in cover?</p>
+<label for="initial">Based on the kill log alone</label>
+<select id="initial"><option value="">Choose your first reaction</option><option>Yes</option><option>No</option><option>Need more evidence</option></select>
+<button id="watch" disabled>See both takes →</button></div>
+</section>
+<section id="film" hidden>
+<small>COACHING CALL &nbsp; / &nbsp; UNTIMED</small>
+<h2>Same kills. Would you give the same call?</h2>
+<p>Watch B in orange. The kill log is identical in both takes. You can pause at first blood or when B hears “hold”.</p>
+<video id="clip" src="../hold-call.mp4" muted playsinline preload="metadata" aria-label="Two fictional views of B leaving cover"></video>
+<div class="row"><button id="first">First blood</button><button id="cue">Hold +600 ms</button><button id="replay">Replay</button><button id="toggle">Play</button></div>
+<p id="videoError" role="status">Choose Hold +600 ms or play through the call before answering. If the clip fails, choose “Could not view video”.</p>
+<div class="card">
+<label for="after">Where would you rehearse that call?</label>
+<select id="after"><option value="">Choose after reviewing</option><option>Both</option><option>Left only</option><option>Right only</option><option>Neither</option><option>Need more evidence</option><option>Could not view video</option></select>
+<label for="changed">Did seeing the two takes change what you would coach?</label>
+<select id="changed"><option value="">Choose one</option><option>Yes</option><option>No</option><option>Unsure</option><option>Could not view video</option></select>
+<label for="note">What would you check or change at practice? What could make this tool misleading?</label>
+<textarea maxlength="450" rows="3" id="note" placeholder="One honest sentence helps. No player names, team details or private strategies."></textarea>
+<label for="use">Would you use this for your next review?</label>
+<select id="use"><option>Not sure</option><option>Yes</option><option>No</option></select>
+<label class="check"><input type="checkbox" id="interrupted"> I had an interruption, help, or had tried this test before.</label>
+<label class="check"><input type="checkbox" id="consent"> If I send this, Samuel may include my results in anonymous totals and paraphrase my feedback without attribution in his public hackathon submission. No direct quotes.</label>
+<button id="show" disabled>Review my results →</button>
+</div>
+</section>
+<section id="finish" hidden>
+<small>FINISHED &nbsp; / &nbsp; NOTHING SENT</small><h1>Thanks for the review.</h1>
+<p>Copy the text below and paste it into a private reply to the person who invited you. You can edit it before sending. A reply can identify you to the recipient.</p>
+<textarea readonly id="summary" rows="10" aria-label="Results to share"></textarea>
+<div class="row"><button id="copy">Copy results</button><button id="edit">Edit feedback</button></div>
+<p id="status" role="status"></p>
+<p class="fine">Timing covers only the two prepared searches. The call is a judgment question. We don’t score it.</p>
+<a href="../index.html" target="_blank" rel="noopener">Explore the full product ↗</a>
+</section>
+</main>
+<footer>Independent hackathon project · <a href="../review.html#privacy" target="_blank" rel="noopener">Privacy</a> · <a href="../review.html#terms" target="_blank" rel="noopener">Terms</a>
+<p>Second Swing isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p></footer>
+</body></html>
