@@ -57,14 +57,44 @@
   function groups(rows,seconds){
     return [true,false].map(flag=>count(rows.filter(r=>r.cast===flag),seconds))
   }
-  function compare(row,rows,seconds,{sameCast=false}={}){
+  function comparisonSupport(row,rows,seconds,{sameCast=false}={}){
+    const result={total:0,eligible:0,sameContext:0,pick:null}
     const kind=classify(row,seconds)
-    if(!['opener','teammate'].includes(kind))return null
-    const score=r=>2*Number(r.map===row.map)+Number(r.side===row.side)
+    if(!['opener','teammate'].includes(kind))return result
     const opposite=kind==='opener'?'teammate':'opener'
-    // Filter before ranking. A missing match stays empty and false is a real value.
-    return rows.filter(r=>(!sameCast||r.cast===row.cast)&&classify(r,seconds)===opposite)
-      .sort((a,b)=>score(b)-score(a)||Math.abs(row.ms-a.ms)-Math.abs(row.ms-b.ms))[0]||null
+    // One pass keeps the evidence and the clip in sync. Map outranks side,
+    // followed by reply gap. Strict comparison preserves input order on ties.
+    let best=-1,bestGap=Infinity
+    for(const candidate of rows){
+      if(classify(candidate,seconds)!==opposite)continue
+      result.total++
+      if(sameCast&&candidate.cast!==row.cast)continue
+      result.eligible++
+      const score=2*Number(candidate.map===row.map)+Number(candidate.side===row.side)
+      if(score===3)result.sameContext++
+      const gap=Math.abs(candidate.ms-row.ms)
+      if(score>best||(score===best&&gap<bestGap)){
+        result.pick=candidate
+        best=score
+        bestGap=gap
+      }
+    }
+    return result
+  }
+  function compare(row,rows,seconds,options){
+    return comparisonSupport(row,rows,seconds,options).pick
+  }
+  function widerMatch(row,rows,seconds,options){
+    const windows=[1,2,3,5]
+    const current=windows.indexOf(seconds)
+    if(current<0||!row||!Array.isArray(rows)||!Number.isInteger(row.ms)||row.ms<=0||
+      !['opener','teammate'].includes(classify(row,seconds)))return null
+    if(comparisonSupport(row,rows,seconds,options).sameContext)return null
+    for(const wider of windows.slice(current+1)){
+      const support=comparisonSupport(row,rows,wider,options)
+      if(support.sameContext)return {seconds:wider,count:support.sameContext}
+    }
+    return null
   }
   // This counterfactual search is restricted to the same immediate-reply cohort.
   function timeOnly(rows,seconds){
@@ -103,5 +133,5 @@
     if(delay>outside)return {result:'after',gap:delay-outside}
     return {result:'unclear'}
   }
-  root.Swing={classify,count,evaluate,teachingPair,later,groups,compare,timeOnly,cues,drillMarks,callCheck}
+  root.Swing={classify,count,evaluate,teachingPair,later,groups,compare,comparisonSupport,widerMatch,timeOnly,cues,drillMarks,callCheck}
 })(globalThis)

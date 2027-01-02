@@ -13,6 +13,12 @@
 7. Compare against the opposite reply type under the current filters. With Match prior cast enabled, first require equal flags, including two absent casts. Leave the comparison empty when that eliminates all candidates. Prefer a matching map, then side, then nearest reply delay. Stable input order breaks exact ties. A single eligible type yields an unpaired review. This is a search heuristic. Agent, economy, patch and sightlines may differ.
 8. A second implementation uses rosters at barrier drop and checks observed rows, kill delays, later deaths, cast flags and outcomes at 1, 2, 3 and 5 seconds. The audit shares the source and timestamps. Disagreement warrants investigation. Agreement alone cannot verify a broadcast or a coaching recommendation.
 
+### Reading the comparison counts
+
+Each number narrows the preceding set. Start with the opposite second victim in the selected map, side and time filters. If cast matching is on, keep equal flags. Then count candidates matching both the selected round’s map and side. A priority queue limits the starting rounds a coach sees. The comparison search still needs both victim types, so it draws on the full filtered set.
+
+When that last count is zero, the desk checks the remaining windows in ascending order (1, 2, 3, 5 seconds) under the same constraints. It offers the first one that restores a match. Accepting the suggestion updates the comparison, clears old practice decisions and keeps the original focus. Shorter windows that exclude the selected reply are disabled. Counts describe the available rounds. They provide no statistical confidence level or guarantee of comparable fights.
+
 ## Demonstration and limits
 
 The lesson, 34-opening desk and compressed seven-round example are separate invented datasets. The lesson aligns at first blood. Both replies happen at +1.60s. The lower round also loses A at +2.83s. The illustrated clip starts two seconds before first blood. Its 30 fps frame clock rounds the later cue to the first frame at or after that marker. A selected file instead uses a user-supplied first-blood anchor. Cuts and pauses can break alignment.

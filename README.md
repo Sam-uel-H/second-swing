@@ -19,7 +19,8 @@ Choose **Compare both views**. Both fictional takes have identical kills. At fir
 1. Select **Try blind review → Second angle → Reveal both rounds**. The score reaches 4v4 at +1.60s in both. A dies second in round 4. In round 8 B dies second, then A dies at +2.83s.
 2. Change **3s → 2s → 3s**. Only the later death drops out and returns. The second victims stay fixed.
 3. Choose **Test the hold call → First blood**. The two fictional takes of R08 have identical kills. B has crossed the edge of cover in only one. Test **250 ms → 600 ms → 900 ms**. Watch the second verdict move from before the exit to uncertain to after it. Try **Same fight → Call before contact** and **Copy note**.
-4. Open **Review desk → Review later deaths**. The independent fictional log has 34 openings. Compare the selected round against its nearest opposite outcome. Toggle **Match prior cast**. The R07 comparison switches from R12 to R01. The timing gap changes from 90 ms to 840 ms. Use **Queue** to inspect another round. **Blind pair** starts a new exercise from the filtered desk.
+4. Open **Review desk → Review later deaths → Match prior cast**. The 34 fictional openings are separate from the team findings. R07’s comparison switches from R12 to R01. The timing gap changes from 90 ms to 840 ms.
+5. Select **1s**. Two replies killed the opener second. One matches the cast flag, but that clip is on attack. Choose **Try 2s** to recover a comparison on defense. The original round and cast setting stay in place. **Queue** returns to the selected round.
 
 **Optional local hosting** — serve only the docs directory. Run the command below and open [the loopback address](http://127.0.0.1:8765).
 
@@ -53,11 +54,11 @@ Use a trusted local copy for private work. No remote data service, account looku
 
 Node.js 26.15.1 with built-in Zstandard was used. The following core checks use only Node. Run from the repository root.
 
-    node --test lab/test.mjs lab/review.test.mjs lab/stream.test.mjs lab/film.test.mjs lab/audit.test.mjs lab/call.test.mjs lab/match-cast.test.mjs lab/outcomes.test.mjs lab/prepare.test.mjs
+    node --test lab/test.mjs lab/review.test.mjs lab/stream.test.mjs lab/film.test.mjs lab/audit.test.mjs lab/call.test.mjs lab/match-cast.test.mjs lab/support.test.mjs lab/widen.test.mjs lab/outcomes.test.mjs lab/prepare.test.mjs
     node lab/check-example.mjs
     node lab/check-decisions.mjs
 
-The first command runs 56 automated tests. The [boundary check](lab/check-decisions.mjs) in the third command exercises 60 invented exchanges at four time windows, including replies a millisecond before, at and after each boundary. It checks rule behavior only. Coaching benefit has not been measured.
+The first command runs 67 automated tests. The [boundary check](lab/check-decisions.mjs) in the third command exercises 60 invented exchanges at four time windows, including replies a millisecond before, at and after each boundary. It checks rule behavior only. Coaching benefit has not been measured.
 
 The second command builds an invented stream, verifies the roster split at four thresholds and checks the importable JSON against the parser. See [fixture source](lab/synthetic.mjs) and the [two practice sets](lab/fixtures/).
 
@@ -66,7 +67,7 @@ For browser checks, install the pinned development dependency with npm and have 
     npm ci --ignore-scripts
     npm run test:browser
 
-For the WebStorm workflow, open this folder with Node.js configured and run **03 - Full verification** after installing the dependency. The same checks run with `node lab/session.cjs --full`. For a breakpoint, choose **02 - Debug cast matching** and pause in `compare` in `docs/logic.js`. See the [AI workflow case study](AI_SHOWCASE.md) for the before and after results.
+For the WebStorm workflow, open this folder with Node.js configured and run **03 - Full verification** after installing the dependency. The same checks run with `node lab/session.cjs --full`. For a breakpoint, choose **02 - Debug cast matching** and pause in `comparisonSupport` in `docs/logic.js`. Desktop Codex built the comparison counts and operated WebStorm. In JetBrains Air, Junie Lite implemented the optional search for a wider window and wrote its first five tests. See the [case study](AI_SHOWCASE.md) for the prompt, a failed review check and the fix.
 
 Tests open the page offline. They cover blind state, keyboard and reduced motion, viewport fit, filters, clipboard success and refusal using a test double, invalid files, cue positioning, media cleanup and two manual answer keys. No microphone or live recording is required.
 

@@ -414,19 +414,49 @@ function desk(){
     <p class="hint sourceinfo">${t?`Whole file · ${t.completed} completed rounds across ${t.maps} maps and ${report.series} series. ${t.ambiguous} ambiguous, ${t.noKill} without kills, ${t.opponentFirst} opponent openings.`:
       'These fictional rounds are independent of the teaching pair. Open a local review to inspect your own compatible file.'}</p>`
 }
-function selectedPair(){
+function supportForSelection(){
+  return Swing.comparisonSupport(state.selected,cohort(),state.window,{sameCast:state.sameCast})
+}
+function selectedPair({pick:contrast}=supportForSelection()){
   const focus=state.selected
-  const contrast=Swing.compare(focus,cohort(),state.window,{sameCast:state.sameCast})
   return contrast?[focus,contrast]:[focus]
 }
+function comparisonEvidence({total,eligible,sameContext,pick}){
+  const focus=state.selected
+  const wider=sameContext?null:Swing.widerMatch(focus,cohort(),state.window,{sameCast:state.sameCast})
+  const differentMap=pick&&pick.map!==focus.map
+  const differentSide=pick&&pick.side!==focus.side
+  const restriction=differentMap&&differentSide?'Different map and different side':
+    differentMap?'Different map':'Different side'
+  const reason=!total?'No contrasting reply':!eligible?'No match for prior cast':
+    !sameContext?restriction:sameContext===1?'One comparable round':'Same map and side'
+  const tip=wider?`${wider.count} match${wider.count===1?'':'es'} on this map and side at ${wider.seconds}s.`:
+    !total?'Try a broader search in the queue.':!eligible?'Turn off cast matching to compare.':
+    !sameContext?(differentSide?`${sideName(focus.side)} vs ${sideName(pick.side)}. Verify the setup on video.`:'Check the setup before using this clip.'):
+    sameContext===1?'Check the footage before generalizing.':'Compare both angles on video.'
+  const metric=(n,label)=>`<div><b data-count>${n}</b><span>${label}</span></div>`
+  return `<section class="supportBand${sameContext?'':' limited'}" aria-label="Comparison evidence">
+    <div id="comparisonSupport" role="status" aria-atomic="true">
+      <div class="supportCounts">${metric(total,focus.next==='teammate'?'Opener fell second':'Teammate fell second')}${state.sameCast?metric(eligible,'Same cast flag'):''}${metric(sameContext,'Same map &amp; side')}</div>
+      <div class="supportVerdict"><strong>${reason}</strong><span>${tip}</span></div>
+    </div>
+    ${wider?`<button id="widen" data-window="${wider.seconds}" aria-describedby="comparisonSupport">Try ${wider.seconds}s →</button>`:''}
+    <div class="supportWindows" role="group" aria-label="Reply window for selected round">
+      <span>Reply window</span>
+      <div>${[1,2,3,5].map(n=>`<button id="window${n}" data-window="${n}" aria-pressed="${state.window===n}" ${focus.ms>n*1000?'disabled title="Selected reply falls outside this window"':''}>${n}s</button>`).join('')}</div>
+    </div>
+  </section>`
+}
 function detail(){
-  const pair=selectedPair()
+  const support=supportForSelection()
+  const pair=selectedPair(support)
   const [focus,contrast]=pair
   const nearest=state.sameCast?Swing.compare(focus,cohort(),state.window):contrast
   const gap=r=>Math.abs(r.ms-focus.ms)
   const changed=contrast&&nearest!==contrast
   const summary=!nearest?'Only one reply type is available in these filters.':
     !contrast?'No match with the same cast flag. Turn off matching to see the closest round.':
+    changed&&gap(nearest)===gap(contrast)?`Different clip, same <b>${gap(contrast)} ms</b> gap after cast matching.`:
     changed?`Matching the prior cast changes the gap from <b>${gap(nearest)} ms</b> to <b>${gap(contrast)} ms</b>.`:
     state.sameCast?'The closest reply already matches the prior cast flag.':
     'Closest contrasting reply by map, side, then delay.'
@@ -434,8 +464,9 @@ function detail(){
     <h1 id="title" tabindex="-1">${contrast?'Compare the replies':'Single round review'}</h1>
     <p class="lead" id="pairSummary" role="status">${summary}</p></div>
     <div class="actions">
-    <button id="matchCast" aria-pressed="${state.sameCast}" aria-describedby="pairSummary"><span aria-hidden="true">${state.sameCast?'✓':' '}</span>Match prior cast</button>
+      <button id="matchCast" aria-pressed="${state.sameCast}" aria-describedby="pairSummary comparisonSupport"><span aria-hidden="true">${state.sameCast?'✓':' '}</span>Match prior cast</button>
     ${contrast?'<button class="primary" id="mask">Run blind review</button>':''}<button id="back">← Queue</button></div></div>
+    ${comparisonEvidence(support)}
     <section class="reviewGrid">${timing(pair,false)}${decision()}</section>
     <p class="hint sourceinfo">A and B are local roles for each round. Start the video at barrier drop and seek to the first-kill time. Verify both angles before assigning a drill.</p>`
 }
@@ -538,6 +569,22 @@ $('view').addEventListener('click',e=>{
       }})
     return
   }
+  if(d.window){
+    const seconds=Number(d.window)
+    if(seconds===state.window||state.selected.ms>seconds*1000)return
+    // Keep the target round and its map/side filters. A narrower window can
+    // remove its later death, moving it out of the priority queue.
+    Object.assign(state,{window:seconds,observed:'',reps:[],keptScore:'',saved:'',
+      pick:'',decision:'',confirmed:false,blindPair:null})
+    if(!laterAt(state.selected))state.onlyLater=false
+    const replies=replyRows(cohort())
+    const shown=state.onlyLater?replies.filter(laterAt):replies
+    state.page=Math.floor(shown.indexOf(state.selected)/pageSize)
+    const target='window'+seconds
+    draw(target)
+    $(target).scrollIntoView({block:'nearest'})
+    return
+  }
   if(d.time){
     state.window=Number(d.time)
     resetFilters()
@@ -570,7 +617,7 @@ $('view').addEventListener('click',e=>{
       Object.assign(state,{mode:'review',decision:state.pick,confirmed:false})
       return draw('title')
     case 'matchCast':
-      Object.assign(state,{sameCast:!state.sameCast,pick:'',decision:'',confirmed:false,saved:'',blindPair:null})
+      Object.assign(state,{sameCast:!state.sameCast,pick:'',decision:'',confirmed:false,saved:'',keptScore:'',blindPair:null})
       draw('matchCast')
       $('matchCast').scrollIntoView({block:'nearest'})
       return

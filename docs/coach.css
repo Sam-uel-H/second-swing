@@ -25,3 +25,50 @@
 .bbCta small{max-width:none}
 }
 @media(max-width:480px){.bbHero strong{font-size:52px}.bbCta{align-items:start;flex-direction:column}.bbCta small{font-size:13px}.quickTools{gap:6px}}
+
+/* Counts share the same eligible pool as the comparison and video picker. */
+.supportBand,#comparisonSupport,.supportCounts,.supportCounts>div,.supportWindows,.supportWindows>div{
+  display:flex;align-items:center
+}
+.supportBand{
+  --signal:var(--sky);border:1px solid var(--line);border-radius:12px;background:var(--inner);
+  padding:13px 18px;margin:-5px 0 16px;gap:20px;justify-content:space-between
+}
+.supportBand.limited{--signal:var(--warm);background:linear-gradient(100deg,#ffab8a0b,transparent),var(--inner);border-color:#785548}
+#comparisonSupport{gap:22px}
+.supportCounts{gap:14px}
+.supportCounts>div{gap:9px}
+.supportCounts>div+div::before{content:'';width:7px;height:7px;border:solid #7890a4;border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:6px}
+.supportCounts b{font-size:29px;line-height:1.1;letter-spacing:-.04em}
+.supportCounts>div:last-child b,.supportVerdict strong{color:var(--signal)}
+.supportCounts span,.supportVerdict span,.supportWindows span{font-size:13px;line-height:1.3;color:var(--muted)}
+.supportCounts span{max-width:72px}
+.supportVerdict{border-left:1px solid var(--line);padding-left:20px}
+.supportVerdict span{display:block;margin-top:2px}
+.supportWindows{gap:10px}
+.supportWindows>div{gap:4px}
+.supportWindows button{min-width:42px;padding:8px}
+#widen{color:var(--sky);border-color:#457185;white-space:nowrap}
+.supportBand:has(#widen){gap:12px}
+.supportBand:has(#widen) .supportWindows{margin-left:auto}
+@media(max-width:1190px){
+  .supportWindows{flex-direction:column;gap:4px}
+  .supportCounts,#comparisonSupport,.supportBand{gap:12px}
+  .supportVerdict{padding-left:12px}
+}
+@media(max-width:950px){
+  #comparisonSupport{display:grid;gap:8px}
+  .supportVerdict{padding:0;border:0}
+  .supportVerdict span{display:inline;margin-left:8px}
+}
+@media(max-width:730px){
+  #widen{margin-top:10px;width:100%}
+  .supportBand{display:block;margin-top:0;padding:14px}
+  .supportWindows{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);flex-direction:row;justify-content:space-between}
+  .supportCounts{justify-content:space-around;align-items:stretch}
+  .supportCounts>div{position:relative;flex-direction:column;text-align:center;gap:4px;flex:1}
+  .supportCounts>div+div::before{position:absolute;left:-12px;top:14px}
+  .supportCounts span{max-width:90px}
+  .supportVerdict span{display:block;margin:3px 0 0}
+  .supportWindows button{min-width:40px}
+}

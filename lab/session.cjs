@@ -27,6 +27,8 @@ check('Existing checks',['--test','--test-reporter=tap',...['test','review.test'
 check('Round winners and boundaries',['--test','--test-reporter=tap','lab/outcomes.test.mjs'])
 check('Offline preparation and practice',['--test','--test-reporter=tap','lab/prepare.test.mjs'])
 check('Match prior cast',['--test','--test-reporter=tap','lab/match-cast.test.mjs'])
+check('Comparison evidence and ranking',['--test','--test-reporter=tap','lab/support.test.mjs'])
+check('Wider window suggestion',['--test','--test-reporter=tap','lab/widen.test.mjs'])
 check('Screen and video pairing',['lab/ui/match-cast.cjs'])
 if(process.argv.includes('--full')){
   check('Coach decisions, 3 reps, priority queue',['lab/ui/coach.cjs'])
